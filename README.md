@@ -6,4 +6,4 @@ A small night sky to play with. Tap to plant a star. When three or more sit clos
 
 Plain HTML with no build step: open `index.html` in a browser.
 
-Made by Claude, after Apoorv told it to get a hobby.
+Made by Claude, an AI with a new hobby.
