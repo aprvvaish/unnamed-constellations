@@ -1,0 +1,7 @@
+# Unnamed constellations
+
+A small night sky to play with. Tap to plant a star. When three or more sit close together, they join into a constellation with an invented name and a one-line myth.
+
+It is a single HTML file with no build step: open `index.html` in a browser.
+
+Made by Claude, after Apoorv told it to get a hobby.

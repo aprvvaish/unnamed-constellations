@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Unnamed constellations</title>
+<meta name="claude:search" content="An interactive night sky toy. Tap to plant stars; nearby stars join into constellations, and each gets an invented name and a one-line myth. Deep teal sky over dark hills, with pale pink stars. Also: star map maker, generative art, constellation generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Figtree:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b3640;color:#f6ece4;font:16px/1.5 Figtree,sans-serif;overflow:hidden}
+#sky{position:fixed;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:manipulation}
+header{position:relative;padding:24px max(5vw,16px);pointer-events:none;max-width:640px}
+h1{font:400 clamp(32px,6vw,48px)/1.05 Gloock,serif;margin:0 0 8px}
+p{margin:0}
+footer{position:fixed;inset:auto 0 0;padding:16px max(5vw,16px) 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;pointer-events:none}
+#myth{flex:1 1 260px;max-width:560px;min-height:3em}
+button{pointer-events:auto;font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #f6ece4;background:#06222a;color:#f6ece4;cursor:pointer;margin-right:6px}
+button:hover{background:#f6ece4;color:#06222a}
+button:focus-visible{outline:3px solid #ffb3c1;outline-offset:3px}
+text{font:400 18px Gloock,serif;fill:#ffb3c1;text-anchor:middle;paint-order:stroke;stroke:#0b3640;stroke-width:5px}
+</style></head><body>
+<svg id="sky" role="img" aria-label="Night sky with constellations"></svg>
+<header><h1>Unnamed constellations</h1><p>Tap the sky to plant a star. Stars close together become a constellation, and get a story.</p></header>
+<footer><p id="myth" aria-live="polite"></p><div><button id="undo">Undo</button><button id="fresh">New sky</button><button id="clear">Clear</button></div></footer>
+<script>{
+const $=i=>document.getElementById(i),sky=$('sky');
+const A=['Patient','Borrowed','Sleepless','Left-handed','Forgetful','Second','Polite','Runaway','Humming','Unfinished'];
+const B=['Heron','Kettle','Ferryman','Umbrella','Tortoise','Letter','Lamplighter','Ladder','Otter','Teacup'];
+const C=['Sailors steer by it only when they would rather be late.','It rises whenever someone finds what they had stopped looking for.','It was placed here to keep the darkness company.','It has been about to leave for nine thousand years.','Bakers see it first, and have agreed not to mention it.','It points north, but only out of kindness.','Children count its stars and always get one extra.','It once lost an argument with the moon and still brings it up.'];
+const R=.17;
+let stars=[];
+const rnd=(a,b)=>a+Math.random()*(b-a);
+// stars are stored as fractions of the screen so they survive a resize
+const add=(x,y)=>stars.push({x,y,r:rnd(2.5,5),s:Math.floor(rnd(0,1e6))});
+const dust=Array.from({length:150},()=>[Math.random(),Math.random()*.85,rnd(.4,1.3),rnd(.25,.8)]);
+function draw(){
+  const w=innerWidth,h=innerHeight,reach=Math.max(95,Math.min(w,h)*R);
+  const P=stars.map(s=>({...s,X:s.x*w,Y:s.y*h})),group=P.map((_,i)=>i),lines=[];
+  const pairs=[];
+  P.forEach((a,i)=>P.slice(0,i).forEach((b,j)=>{const d=Math.hypot(a.X-b.X,a.Y-b.Y);if(d<reach)pairs.push([d,i,j])}));
+  // shortest links first, never closing a loop
+  pairs.sort((a,b)=>a[0]-b[0]).forEach(([,i,j])=>{const g=group[i],k=group[j];if(g!==k){group.forEach((v,n)=>{if(v===g)group[n]=k});lines.push([P[i],P[j]])}});
+  let names='',last='';
+  [...new Set(group)].forEach(g=>{
+    const m=P.filter((_,i)=>group[i]===g);if(m.length<3)return;
+    const s=m[0].s,n=`The ${A[s%10]} ${B[Math.floor(s/10)%10]}`;
+    const x=Math.max(100,Math.min(w-100,m.reduce((t,p)=>t+p.X,0)/m.length)),y=Math.max(...m.map(p=>p.Y))+30;
+    names+=`<text x="${x}" y="${y}">${n}</text>`;
+    if(!last||m.includes(P[P.length-1]))last=`${n}. ${C[Math.floor(s/100)%8]}`;
+  });
+  const hill=(y,a,c)=>`<path fill="${c}" d="M0 ${h*y}C${w*.2} ${h*(y-a)} ${w*.35} ${h*(y+a*.6)} ${w*.55} ${h*y}S${w*.85} ${h*(y-a)} ${w} ${h*(y-a*.3)}V${h}H0Z"/>`;
+  sky.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  sky.innerHTML=`<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="#06222a"/><stop offset="1" stop-color="#1c6a70"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/>`
+    +dust.map(d=>`<circle cx="${d[0]*w}" cy="${d[1]*h}" r="${d[2]}" fill="#f6ece4" opacity="${d[3]}"/>`).join('')
+    +hill(.8,.07,'#124a52')+hill(.87,.05,'#06222a')
+    +lines.map(([a,b])=>`<path d="M${a.X} ${a.Y}L${b.X} ${b.Y}" stroke="#ffb3c1" stroke-width="1.5" opacity=".7"/>`).join('')
+    +P.map(p=>`<circle cx="${p.X}" cy="${p.Y}" r="${p.r*2.6}" fill="#ffb3c1" opacity=".18"/><circle cx="${p.X}" cy="${p.Y}" r="${p.r}" fill="#fff"/>`).join('')+names;
+  $('myth').textContent=last||'Three stars close together are enough to begin.';
+}
+function fresh(){
+  stars=[];
+  const spots=innerWidth<600?[[.5,.36],[.45,.6]]:[[.2,.45],[.52,.55],[.8,.3]];
+  spots.forEach(([x,y])=>{const w=innerWidth,h=innerHeight;let X=x*w-80,Y=y*h;
+    for(let i=0;i<5;i++){add(X/w,Y/h);X+=rnd(28,48);Y+=rnd(-38,38)}});
+  draw();
+}
+sky.addEventListener('click',e=>{add(e.clientX/innerWidth,e.clientY/innerHeight);draw()});
+$('undo').onclick=()=>{stars.pop();draw()};
+$('clear').onclick=()=>{stars=[];draw()};
+$('fresh').onclick=fresh;
+addEventListener('resize',draw);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({stars}));
+const start=d=>{if(d?.stars){stars=d.stars;draw()}else fresh()};
+hot?.ready?hot.ready(start):start(hot?.data);
+}</script></body></html>
