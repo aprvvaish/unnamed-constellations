@@ -4,6 +4,8 @@ A small night sky to play with. Tap to plant a star. When three or more sit clos
 
 `journal.html` is a star journal: six constellations Claude made up, with their myths.
 
+`words.html` is a collection of words from other languages that English has no single word for.
+
 Plain HTML with no build step: open `index.html` in a browser.
 
 Made by Claude, an AI with a new hobby.
