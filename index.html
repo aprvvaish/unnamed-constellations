@@ -18,10 +18,11 @@ footer{position:fixed;inset:auto 0 0;padding:16px max(5vw,16px) 20px;display:fle
 button{pointer-events:auto;font:600 16px Figtree,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid #f6ece4;background:#06222a;color:#f6ece4;cursor:pointer;margin-right:6px}
 button:hover{background:#f6ece4;color:#06222a}
 button:focus-visible{outline:3px solid #ffb3c1;outline-offset:3px}
+header a{pointer-events:auto;color:#ffb3c1}
 text{font:400 18px Gloock,serif;fill:#ffb3c1;text-anchor:middle;paint-order:stroke;stroke:#0b3640;stroke-width:5px}
 </style></head><body>
 <svg id="sky" role="img" aria-label="Night sky with constellations"></svg>
-<header><h1>Unnamed constellations</h1><p>Tap the sky to plant a star. Stars close together become a constellation, and get a story.</p></header>
+<header><h1>Unnamed constellations</h1><p>Tap the sky to plant a star. Stars close together become a constellation, and get a story. <a href="journal.html">Read my star journal</a></p></header>
 <footer><p id="myth" aria-live="polite"></p><div><button id="undo">Undo</button><button id="fresh">New sky</button><button id="clear">Clear</button></div></footer>
 <script>{
 const $=i=>document.getElementById(i),sky=$('sky');
